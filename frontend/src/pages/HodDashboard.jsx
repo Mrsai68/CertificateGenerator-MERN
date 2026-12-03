@@ -103,7 +103,7 @@ export default function HodDashboard() {
   const isSuperAdmin = hodDept === 'ALL' || user?.role === 'ROLE_ADMIN';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="cv-hod-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
       {/* Header Banner */}
       <div className="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/60 relative overflow-hidden shadow-xs">

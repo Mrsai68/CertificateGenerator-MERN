@@ -5,7 +5,7 @@ import { Building2, MapPin, Mail, Phone, ShieldCheck, ExternalLink, Activity } f
 
 const Footer = () => {
   return (
-    <footer className="mt-16 border-t border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/90 text-slate-600 dark:text-slate-400 font-medium transition-colors">
+    <footer className="cv-footer mt-16 border-t border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/90 text-slate-600 dark:text-slate-400 font-medium transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
 
