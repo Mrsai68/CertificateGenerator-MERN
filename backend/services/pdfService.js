@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
 import QRCode from 'qrcode';
 import { InstitutionConstants } from '../config/institutionConfig.js';
+import { verifyCertificateSignature } from './certificateSignatureService.js';
 
 export const generateCertificatePdf = async (issuedCert, studentProfile, certificateRequest) => {
   return new Promise(async (resolve, reject) => {
@@ -142,15 +143,26 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       const sigWidth = 185;
       const sigHeight = 100;
 
-      // Background Tint & Green Border
+      // Only show a green valid state after the backend verifies the RSA signature.
+      const signatureVerified = Boolean(
+        issuedCert?.digitalSignature &&
+        issuedCert?.documentHash &&
+        verifyCertificateSignature({
+          documentHash: issuedCert.documentHash,
+          signature: issuedCert.digitalSignature,
+          signingKeyFingerprint: issuedCert.signingKeyFingerprint
+        })
+      );
+      const signatureColor = signatureVerified ? '#059669' : '#d97706';
+      const signatureBackground = signatureVerified ? '#ecfdf5' : '#fffbeb';
       doc.rect(sigX, footerY, sigWidth, sigHeight)
-        .fillAndStroke('#ecfdf5', '#059669');
+        .fillAndStroke(signatureBackground, signatureColor);
 
-      // Signature Header Badge
+      // Header reflects the actual cryptographic verification result.
       doc.font('Helvetica-Bold')
         .fontSize(9.5)
-        .fillColor('#059669')
-        .text(issuedCert?.digitalSignature ? 'RSA-SHA256 Signed' : 'Signature Unavailable', sigX + 8, footerY + 6);
+        .fillColor(signatureColor)
+        .text(signatureVerified ? '✓ Signature Valid' : '? Signature Not Verified', sigX + 8, footerY + 6);
 
       // IST Date Formatting
       const istDateStr = issueDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -163,7 +175,7 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       const keyFingerprint = issuedCert?.signingKeyFingerprint
         ? `${issuedCert.signingKeyFingerprint.slice(0, 24)}...`
         : 'Not configured';
-      const sigBodyText = `Institutional cryptographic signature\nAlgorithm: ${issuedCert?.signatureAlgorithm || 'N/A'}\nKey ID: ${keyFingerprint}\nIssued: ${istDateStr}\nVerify authenticity online using QR`;
+      const sigBodyText = `${signatureVerified ? 'Digitally verified by institution' : 'RSA verification unavailable or failed'}\nAlgorithm: ${issuedCert?.signatureAlgorithm || 'N/A'}\nKey ID: ${keyFingerprint}\nIssued: ${istDateStr}\nVerify authenticity online using QR`;
 
       doc.text(sigBodyText, sigX + 8, footerY + 20, { width: sigWidth - 16 });
 
