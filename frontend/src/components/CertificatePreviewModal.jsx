@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Download, ShieldCheck, CheckCircle2, Copy, Check } from 'lucide-react';
+import { X, Download, ShieldCheck, CheckCircle2, CircleHelp, Copy, Check } from 'lucide-react';
 import INSTITUTION_CONFIG from '../config/institutionConfig.js';
 
 export default function CertificatePreviewModal({ req, onClose, onDownload }) {
@@ -31,6 +31,9 @@ export default function CertificatePreviewModal({ req, onClose, onDownload }) {
     minute: '2-digit',
     second: '2-digit'
   });
+
+  // Preview never assumes a signature is valid: only a backend-confirmed true is green.
+  const signatureVerified = req.signatureVerified === true;
 
   const verificationToken = req.verificationToken || 'VALID-TOKEN';
   const verificationUrl = `${window.location.origin}/verify/${verificationToken}`;
@@ -135,16 +138,18 @@ export default function CertificatePreviewModal({ req, onClose, onDownload }) {
             </div>
 
             {/* Indian Govt Digital Signature Box */}
-            <div className="bg-emerald-50 border-2 border-emerald-600 rounded-lg p-2.5 text-left text-[10px] space-y-1">
-              <div className="flex items-center text-emerald-700 font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5 mr-1 shrink-0" />
-                <span>Signature Valid</span>
+            <div className={`border-2 rounded-lg p-2.5 text-left text-[10px] space-y-1 ${signatureVerified ? 'bg-emerald-50 border-emerald-600' : 'bg-amber-50 border-amber-500'}`}>
+              <div className={`flex items-center font-bold ${signatureVerified ? 'text-emerald-700' : 'text-amber-700'}`}>
+                {signatureVerified
+                  ? <CheckCircle2 className="w-3.5 h-3.5 mr-1 shrink-0" />
+                  : <CircleHelp className="w-3.5 h-3.5 mr-1 shrink-0" />}
+                <span>{signatureVerified ? 'Signature Valid' : 'Signature Not Verified'}</span>
               </div>
               <div className="text-slate-800 space-y-0.5 leading-tight text-[9px]">
                 <p><strong>Digitally Signed by:</strong> Principal</p>
-                <p><strong>Issuer:</strong> Govt Polytechnic Miraj CA</p>
+                <p><strong>Issuer:</strong> Govt Polytechnic Miraj</p>
                 <p><strong>Date:</strong> {istTimestamp} IST</p>
-                <p><strong>Reason:</strong> Official Document Approval</p>
+                <p><strong>Status:</strong> {signatureVerified ? 'RSA signature verified by backend' : 'Backend verification pending / unavailable'}</p>
               </div>
             </div>
 
@@ -152,7 +157,7 @@ export default function CertificatePreviewModal({ req, onClose, onDownload }) {
 
           {/* Verification Disclaimer */}
           <div className="text-[9px] text-center text-slate-500 font-sans italic pt-2 border-t border-slate-200">
-            Note: System-generated document digitally signed under Indian e-Sign framework. Verify online at {verificationUrl}
+            Note: System-generated certificate with institutional RSA-SHA256 verification. Verify online at {verificationUrl}
           </div>
 
         </div>
