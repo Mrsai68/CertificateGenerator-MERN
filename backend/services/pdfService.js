@@ -5,6 +5,13 @@ import { InstitutionConstants } from '../config/institutionConfig.js';
 export const generateCertificatePdf = async (issuedCert, studentProfile, certificateRequest) => {
   return new Promise(async (resolve, reject) => {
     try {
+      // Render from the immutable issuance snapshot when available.
+      const snapshot = issuedCert?.certificateData;
+      const profileData = snapshot ? { ...studentProfile, ...snapshot } : studentProfile;
+      const requestData = snapshot
+        ? { ...certificateRequest, purpose: snapshot.purpose, approvedDate: snapshot.approvedDate }
+        : certificateRequest;
+
       // Set margin: 0 to prevent PDFKit from automatically inserting page breaks
       const doc = new PDFDocument({
         size: 'A4',
@@ -60,8 +67,8 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       // 3. Meta (Ref No & Date)
       curY += 18;
       const certNo = issuedCert?.certificateNumber || 'GPM/CERT/OFFICIAL';
-      const issueDate = certificateRequest?.approvedDate
-        ? new Date(certificateRequest.approvedDate)
+      const issueDate = requestData?.approvedDate
+        ? new Date(requestData.approvedDate)
         : (issuedCert?.issueDate ? new Date(issuedCert.issueDate) : new Date());
 
       const options = { day: '2-digit', month: 'long', year: 'numeric' };
@@ -91,12 +98,12 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
 
       // 5. Body Text
       curY += 55;
-      const studentName = (studentProfile?.fullName || certificateRequest?.user?.username || 'STUDENT').toUpperCase();
-      const enrollmentNo = studentProfile?.enrollmentNo || 'N/A';
-      const yearOfStudy = studentProfile?.yearOfStudy || 'Diploma Study';
-      const dept = studentProfile?.department || 'Engineering';
-      const academicYear = studentProfile?.academicYear || '2025-2026';
-      const purposeText = (certificateRequest?.purpose || 'OFFICIAL PURPOSE').toUpperCase();
+      const studentName = (profileData?.fullName || requestData?.user?.username || 'STUDENT').toUpperCase();
+      const enrollmentNo = profileData?.enrollmentNo || 'N/A';
+      const yearOfStudy = profileData?.yearOfStudy || 'Diploma Study';
+      const dept = profileData?.department || 'Engineering';
+      const academicYear = profileData?.academicYear || '2025-2026';
+      const purposeText = (requestData?.purpose || 'OFFICIAL PURPOSE').toUpperCase();
 
       doc.font('Helvetica')
         .fontSize(11.5)
