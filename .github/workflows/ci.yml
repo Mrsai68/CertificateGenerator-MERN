@@ -49,3 +49,23 @@ jobs:
       - name: Compile Python service sources
         run: |
           python -m compileall -q ai-fraud-service ai-image-tamper-service
+
+  deployment-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate Vercel JSON configuration
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('backend/vercel.json', 'utf8'))"
+      - name: Check deployment environment templates
+        run: |
+          grep -q '^VITE_API_BASE_URL=' frontend/.env.example
+          grep -q '^MONGODB_URI=' backend/.env.example
+          grep -q '^JWT_SECRET=' backend/.env.example
+          grep -q '^CORS_ORIGINS=' backend/.env.example
+          grep -q '^CERTIFICATE_SIGNING_PRIVATE_KEY=' backend/.env.example
+          grep -q '^CERTIFICATE_SIGNING_PUBLIC_KEY=' backend/.env.example
