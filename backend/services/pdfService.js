@@ -5,6 +5,13 @@ import { InstitutionConstants } from '../config/institutionConfig.js';
 export const generateCertificatePdf = async (issuedCert, studentProfile, certificateRequest) => {
   return new Promise(async (resolve, reject) => {
     try {
+      // Render from the immutable issuance snapshot when available.
+      const snapshot = issuedCert?.certificateData;
+      const profileData = snapshot ? { ...studentProfile, ...snapshot } : studentProfile;
+      const requestData = snapshot
+        ? { ...certificateRequest, purpose: snapshot.purpose, approvedDate: snapshot.approvedDate }
+        : certificateRequest;
+
       // Set margin: 0 to prevent PDFKit from automatically inserting page breaks
       const doc = new PDFDocument({
         size: 'A4',
@@ -60,8 +67,8 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       // 3. Meta (Ref No & Date)
       curY += 18;
       const certNo = issuedCert?.certificateNumber || 'GPM/CERT/OFFICIAL';
-      const issueDate = certificateRequest?.approvedDate
-        ? new Date(certificateRequest.approvedDate)
+      const issueDate = requestData?.approvedDate
+        ? new Date(requestData.approvedDate)
         : (issuedCert?.issueDate ? new Date(issuedCert.issueDate) : new Date());
 
       const options = { day: '2-digit', month: 'long', year: 'numeric' };
@@ -91,12 +98,12 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
 
       // 5. Body Text
       curY += 55;
-      const studentName = (studentProfile?.fullName || certificateRequest?.user?.username || 'STUDENT').toUpperCase();
-      const enrollmentNo = studentProfile?.enrollmentNo || 'N/A';
-      const yearOfStudy = studentProfile?.yearOfStudy || 'Diploma Study';
-      const dept = studentProfile?.department || 'Engineering';
-      const academicYear = studentProfile?.academicYear || '2025-2026';
-      const purposeText = (certificateRequest?.purpose || 'OFFICIAL PURPOSE').toUpperCase();
+      const studentName = (profileData?.fullName || requestData?.user?.username || 'STUDENT').toUpperCase();
+      const enrollmentNo = profileData?.enrollmentNo || 'N/A';
+      const yearOfStudy = profileData?.yearOfStudy || 'Diploma Study';
+      const dept = profileData?.department || 'Engineering';
+      const academicYear = profileData?.academicYear || '2025-2026';
+      const purposeText = (requestData?.purpose || 'OFFICIAL PURPOSE').toUpperCase();
 
       doc.font('Helvetica')
         .fontSize(11.5)
@@ -143,7 +150,7 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       doc.font('Helvetica-Bold')
         .fontSize(9.5)
         .fillColor('#059669')
-        .text('Signature Valid', sigX + 8, footerY + 6);
+        .text(issuedCert?.digitalSignature ? 'RSA-SHA256 Signed' : 'Signature Unavailable', sigX + 8, footerY + 6);
 
       // IST Date Formatting
       const istDateStr = issueDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -153,16 +160,31 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
         .fillColor('#1e293b')
         .lineGap(2);
 
-      const sigBodyText = `Digitally Signed by: Principal / Head of Institution\nIssuer: Government Polytechnic Miraj CA\nDate: ${istDateStr}\nReason: Official Bonafide Document Approval\nLocation: Miraj, District Sangli, Maharashtra`;
+      const keyFingerprint = issuedCert?.signingKeyFingerprint
+        ? `${issuedCert.signingKeyFingerprint.slice(0, 24)}...`
+        : 'Not configured';
+      const sigBodyText = `Institutional cryptographic signature\nAlgorithm: ${issuedCert?.signatureAlgorithm || 'N/A'}\nKey ID: ${keyFingerprint}\nIssued: ${istDateStr}\nVerify authenticity online using QR`;
 
       doc.text(sigBodyText, sigX + 8, footerY + 20, { width: sigWidth - 16 });
+
+      // Display the integrity digest so the issued record can be cross-checked.
+      if (issuedCert?.documentHash) {
+        doc.font('Helvetica')
+          .fontSize(6)
+          .fillColor('#64748b')
+          .text(`SHA-256: ${issuedCert.documentHash}`, 40, 770, {
+            width: pageWidth - 80,
+            align: 'center',
+            lineBreak: false
+          });
+      }
 
       // 7. Verification Footer Disclaimer (Fixed Y = 785)
       const disclaimerY = 785;
       doc.font('Helvetica-Oblique')
         .fontSize(7.5)
         .fillColor('#64748b')
-        .text(`Note: This is an officially system-generated document digitally signed under Indian e-Sign / PKI Governance framework. Authenticity can be verified online at ${verificationUrl}`, 40, disclaimerY, { width: pageWidth - 80, align: 'center' });
+        .text(`Note: This system-generated certificate carries an institutional RSA-SHA256 cryptographic signature (not a government e-Sign certificate). Verify authenticity online at ${verificationUrl}`, 40, disclaimerY, { width: pageWidth - 80, align: 'center' });
 
       doc.end();
     } catch (err) {

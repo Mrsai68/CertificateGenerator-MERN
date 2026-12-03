@@ -4,11 +4,13 @@ import User from '../models/User.js';
 import StudentProfile from '../models/StudentProfile.js';
 import ResetOtpPassword from '../models/ResetOtpPassword.js';
 import { sendWelcomeEmail, sendPasswordResetOtpEmail } from '../services/emailService.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || '6gpEI3BPwcEJUM0BqkeCYzkRNGBwxgLJoCueJE7VSz2', {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET must be configured before issuing access tokens.');
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRE || '24h'
   });
 };
@@ -82,8 +84,11 @@ router.post('/register', async (req, res, next) => {
 
 // @route   POST /api/v1/auth/userreg
 // @desc    Register HOD or Admin user
-router.post('/userreg', async (req, res, next) => {
+router.post('/userreg', protect, async (req, res, next) => {
   try {
+    if (req.user.role !== 'ROLE_ADMIN') {
+      return res.status(403).json({ message: 'Only an administrator can create HOD accounts.', success: false });
+    }
     const { username, password, Department } = req.body;
 
     const existingUser = await User.findOne({ username });

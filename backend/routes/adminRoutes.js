@@ -6,6 +6,8 @@ import CertificateRequest from '../models/CertificateRequest.js';
 import IssuedCertificate from '../models/IssuedCertificate.js';
 import { protect, isAdminOrHod } from '../middleware/authMiddleware.js';
 import { generateCertificatePdf } from '../services/pdfService.js';
+import { buildCertificateSnapshot, hashCertificateSnapshot } from '../services/certificateHashService.js';
+import { getCertificateSigningKeys, signCertificateHash } from '../services/certificateSignatureService.js';
 import {
   sendCertificateApprovalEmail,
   sendCertificateRejectionEmail,
@@ -51,6 +53,7 @@ const mapToAdminRequestDTO = async (reqDoc) => {
     appliedDate: reqDoc.appliedDate,
     approvedDate: reqDoc.approvedDate,
     remarks: reqDoc.remarks,
+    certificateId: issuedCert?._id || null,
     certificateNumber: issuedCert?.certificateNumber || null,
     verificationToken: issuedCert?.verificationToken || null
   };
@@ -227,6 +230,17 @@ const handleApproveRequest = async (req, res, next) => {
       return res.status(400).json({ message: `Request has already been processed with status: ${request.status}`, success: false });
     }
 
+    // Fail before approving the request if the institution's signing keys are missing or mismatched.
+    try {
+      getCertificateSigningKeys();
+    } catch (keyError) {
+      console.error('Certificate signing configuration error:', keyError.message);
+      return res.status(503).json({
+        message: 'Certificate signing is temporarily unavailable. Institution signing keys must be configured.',
+        success: false
+      });
+    }
+
     request.status = 'APPROVED';
     request.approvedDate = new Date();
     request.remarks = req.body?.remarks && req.body.remarks.trim() !== '' ? req.body.remarks : 'Approved by HOD';
@@ -242,8 +256,6 @@ const handleApproveRequest = async (req, res, next) => {
       issueDate: new Date(),
       isValid: true
     });
-    await issuedCert.save();
-
     // Fetch Student Profile
     let profile = await StudentProfile.findOne({ user: request.user._id });
     if (!profile) {
@@ -255,6 +267,16 @@ const handleApproveRequest = async (req, res, next) => {
         academicYear: '2025-2026'
       };
     }
+
+    // Freeze the issued details and calculate a deterministic SHA-256 digest.
+    issuedCert.certificateData = buildCertificateSnapshot({ issuedCert, profile, request });
+    issuedCert.documentHash = hashCertificateSnapshot(issuedCert.certificateData);
+
+    const signatureData = signCertificateHash(issuedCert.documentHash);
+    issuedCert.digitalSignature = signatureData.signature;
+    issuedCert.signatureAlgorithm = signatureData.signatureAlgorithm;
+    issuedCert.signingKeyFingerprint = signatureData.signingKeyFingerprint;
+    await issuedCert.save();
 
     // Generate PDF & Send Email
     try {
