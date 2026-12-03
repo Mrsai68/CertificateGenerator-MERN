@@ -35,7 +35,7 @@ export default function PublicVerify() {
   };
 
   return (
-    <div className="cv-verify-page">
+    <div className="cv-verify-page cv-public-verify-page">
       <div className="cv-verify-card">
 
         {/* Header */}
