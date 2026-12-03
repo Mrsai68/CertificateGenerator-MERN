@@ -10,6 +10,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
+import documentRoutes from './routes/documentRoutes.js';
 
 dotenv.config();
 
@@ -37,7 +38,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '6mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // 3. Database Connection Middleware (Ensures DB connection on every Vercel Serverless request)
@@ -68,6 +69,7 @@ app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/certificates', certificateRoutes);
 app.use('/api/v1/public', publicRoutes);
 app.use('/api/v1/student', studentRoutes);
+app.use('/api/v1/requests', documentRoutes);
 
 // Error Handler Middleware
 app.use(errorHandler);
