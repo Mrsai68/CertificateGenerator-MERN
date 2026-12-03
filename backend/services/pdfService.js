@@ -141,11 +141,9 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       // Column 3: HOD institutional digital signature block.
       const sigX = pageWidth - 240;
       const sigWidth = 185;
-      const sigHeight = 100;
       const signatureVerified = Boolean(issuedCert?.digitalSignature && issuedCert?.documentHash && verifyCertificateSignature({ documentHash: issuedCert.documentHash, signature: issuedCert.digitalSignature, signingKeyFingerprint: issuedCert.signingKeyFingerprint }));
       const signatureColor = signatureVerified ? '#059669' : '#d97706';
-      const signatureBackground = signatureVerified ? '#ecfdf5' : '#fffbeb';
-      doc.rect(sigX, footerY, sigWidth, sigHeight).fillAndStroke(signatureBackground, signatureColor);
+      // Keep the signature area transparent: no background fill or surrounding box.
       if (signatureVerified) {
         doc.save();
         doc.lineWidth(5).lineCap('round').lineJoin('round').strokeColor('#15803d')

@@ -138,7 +138,7 @@ export default function CertificatePreviewModal({ req, onClose, onDownload }) {
             </div>
 
             {/* Indian Govt Digital Signature Box */}
-            <div className={`border-2 rounded-lg p-2.5 text-left text-[10px] space-y-1 ${signatureVerified ? 'bg-emerald-50 border-emerald-600' : 'bg-amber-50 border-amber-500'}`}>
+            <div className="p-2.5 text-left text-[10px] space-y-1">
               <div className={`flex items-center font-bold ${signatureVerified ? 'text-emerald-700' : 'text-amber-700'}`}>
                 {signatureVerified
                   ? <CheckCircle2 className="w-3.5 h-3.5 mr-1 shrink-0" />
