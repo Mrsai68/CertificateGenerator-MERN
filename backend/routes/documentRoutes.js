@@ -61,7 +61,12 @@ router.post('/:requestId/documents', protect, isStudent, async (req, res, next) 
     }
 
     const fileData = Buffer.from(base64, 'base64');
-    if (!fileData.length || fileData.length > MAX_FILE_BYTES || fileData.toString('base64') !== base64.replace(/=+$/, '') && fileData.toString('base64').replace(/=+$/, '') !== base64.replace(/=+$/, '')) {
+    const normalizedBase64 = fileData.toString('base64').replace(/=+$/, '');
+    if (
+      !fileData.length ||
+      fileData.length > MAX_FILE_BYTES ||
+      normalizedBase64 !== base64.replace(/=+$/, '')
+    ) {
       return res.status(400).json({ message: 'Invalid base64 file payload.' });
     }
     if (!type.magic(fileData)) {
@@ -73,7 +78,7 @@ router.post('/:requestId/documents', protect, isStudent, async (req, res, next) 
       return res.status(400).json({ message: 'A maximum of 5 supporting documents is allowed per request.' });
     }
 
-    const safeName = fileName.replace(/[\\/\\x00-\\x1f\\x7f]/g, '_').replace(/^\.+/, '').slice(0, 180) || `supporting-document.${extension}`;
+    const safeName = fileName.replace(/[^a-zA-Z0-9._ ()-]/g, '_').replace(/^\.+/, '').slice(0, 180) || `supporting-document.${extension}`;
     const attachment = await DocumentAttachment.create({
       request: request._id,
       uploadedBy: req.user._id,
@@ -133,6 +138,11 @@ router.get('/:requestId/documents/:documentId/download', protect, async (req, re
       request: request._id
     }).select('+fileData');
     if (!document) return res.status(404).json({ message: 'Supporting document not found.' });
+
+    const actualHash = crypto.createHash('sha256').update(document.fileData).digest('hex');
+    if (actualHash !== document.sha256) {
+      return res.status(409).json({ message: 'Stored supporting document failed its integrity check.' });
+    }
 
     res.setHeader('Content-Type', document.contentType);
     res.setHeader('Content-Length', document.size);
