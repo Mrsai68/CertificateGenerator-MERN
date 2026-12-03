@@ -77,3 +77,49 @@ html.dark .cv-verify-card{background:#111a35;border-color:#293454;color:#f1f3ff}
 .cv-student-page .lg\:col-span-2 .grid>div:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(37,48,100,.09)}
 @media(max-width:900px){.cv-student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.cv-student-page{padding:17px!important}.cv-student-page>div:first-of-type{padding:20px!important}.cv-student-stats{gap:9px}.cv-student-stats article{padding:13px;gap:9px}.cv-stat-icon{width:34px;height:34px}.cv-student-stats strong{font-size:21px}.cv-student-stats em{font-size:9px}}
+
+
+/* Approval workspace + analytics command centre */
+.cv-hod-page>div:first-child,.cv-admin-page>div:nth-child(2){background:radial-gradient(ellipse at 100% 0%,rgba(113,97,255,.17),transparent 42%),linear-gradient(135deg,#111d3b,#0d1730)!important;border:1px solid #35436a!important;box-shadow:0 18px 48px rgba(0,0,0,.2)!important}
+.cv-hod-page>div:first-child h1,.cv-admin-page>div:nth-child(2) h1{font-size:clamp(1.55rem,2.2vw,2.1rem)!important;letter-spacing:-.055em!important;color:#f7f8ff!important}
+.cv-hod-page>div:first-child p,.cv-admin-page>div:nth-child(2) p{color:#aeb9d8!important}
+.cv-hod-page>div:first-child>div>div:last-child>div,.cv-admin-page>div:nth-child(2) .glass-card{border-radius:15px!important;min-width:92px}
+.cv-hod-page>div:nth-child(3){border-radius:14px!important;background:rgba(101,88,232,.12)!important;border:1px solid rgba(137,126,255,.28)!important;color:#cbd2f3!important}
+.cv-hod-page>div:nth-child(4){background:#111b37!important;border:1px solid #293657!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.14)!important}
+.cv-hod-page>div:nth-child(4) input,.cv-hod-page>div:nth-child(4) select{background:#0b142b!important;border:1px solid #334263!important;color:#f3f5ff!important}
+.cv-hod-page table{min-width:820px}
+.cv-hod-page thead tr{background:#172442!important}
+.cv-hod-page thead th{color:#aeb9d8!important;padding-top:16px!important;padding-bottom:16px!important}
+.cv-hod-page tbody tr{transition:background .18s,transform .18s}
+.cv-hod-page tbody tr:hover{background:#192647!important}
+.cv-hod-page tbody td{border-color:#293657!important;color:#dce2f5}
+.cv-hod-page tbody td:first-child>div:first-child{color:#fff!important}
+.cv-hod-page button{border-radius:10px}
+.cv-hod-page button:focus-visible,.cv-admin-page button:focus-visible{outline:3px solid rgba(153,140,255,.65);outline-offset:2px}
+.cv-admin-page>div:nth-child(3){border-color:#293657!important}
+.cv-admin-page>div:nth-child(3) button{border-radius:12px!important;min-height:42px}
+.cv-admin-page>div:nth-child(3) button:not([class*="bg-purple-600"]){background:#111b37!important;border-color:#293657!important;color:#c4cce4!important}
+.cv-admin-page>div:nth-child(4){background:#111b37!important;border:1px solid #293657!important;border-radius:18px!important}
+.cv-admin-page>div:nth-child(4) input,.cv-admin-page>div:nth-child(4) select{background:#0b142b!important;border-color:#334263!important;color:#f3f5ff!important}
+.cv-admin-page table{min-width:760px}
+.cv-admin-page thead tr{background:#172442!important}
+.cv-admin-page thead th{color:#aeb9d8!important;padding-top:15px!important;padding-bottom:15px!important}
+.cv-admin-page tbody tr{transition:background .18s}
+.cv-admin-page tbody tr:hover{background:#192647!important}
+.cv-admin-page tbody td{border-color:#293657!important;color:#dce2f5}
+.cv-admin-page .glass-card{box-shadow:0 12px 32px rgba(0,0,0,.13)!important}
+.cv-admin-page [class*="grid-cols-"]>div{transition:transform .2s,border-color .2s}
+.cv-admin-page [class*="grid-cols-"]>div:hover{transform:translateY(-2px);border-color:#59658d!important}
+.cv-admin-page .overflow-x-auto{border-radius:14px;scrollbar-width:thin;scrollbar-color:#465477 transparent}
+.cv-admin-page .overflow-x-auto::-webkit-scrollbar,.cv-hod-page .overflow-x-auto::-webkit-scrollbar{height:7px}
+.cv-admin-page .overflow-x-auto::-webkit-scrollbar-thumb,.cv-hod-page .overflow-x-auto::-webkit-scrollbar-thumb{background:#465477;border-radius:9px}
+@media(max-width:760px){
+ .cv-hod-page,.cv-admin-page{padding-top:18px!important;gap:18px!important}
+ .cv-hod-page>div:first-child,.cv-admin-page>div:nth-child(2){padding:20px!important}
+ .cv-hod-page>div:first-child>div,.cv-admin-page>div:nth-child(2)>div{gap:18px!important}
+ .cv-hod-page>div:first-child>div>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .cv-admin-page>div:nth-child(2) .grid{width:100%}
+ .cv-admin-page>div:nth-child(3)>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .cv-admin-page>div:nth-child(3) button{justify-content:center;padding:10px 8px!important}
+ .cv-admin-page>div:nth-child(4){padding:14px!important}
+}
