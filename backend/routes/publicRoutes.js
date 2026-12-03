@@ -1,6 +1,7 @@
 import express from 'express';
 import IssuedCertificate from '../models/IssuedCertificate.js';
 import StudentProfile from '../models/StudentProfile.js';
+import { verifyCertificateSnapshot } from '../services/certificateHashService.js';
 
 const router = express.Router();
 
@@ -25,18 +26,39 @@ router.get('/verify/:token', async (req, res, next) => {
     const certRequest = cert.request;
     const user = certRequest?.user;
 
-    const profile = user ? await StudentProfile.findOne({ user: user._id }) : null;
+    // New certificates are verified against their immutable issuance snapshot.
+    // Older records without a stored digest remain verifiable as legacy records.
+    const hasIntegrityHash = Boolean(cert.documentHash && cert.certificateData);
+    const integrityVerified = hasIntegrityHash
+      ? verifyCertificateSnapshot(cert.certificateData, cert.documentHash)
+      : null;
+
+    if (hasIntegrityHash && !integrityVerified) {
+      return res.json({
+        valid: false,
+        integrityVerified: false,
+        message: 'Certificate integrity check failed. The stored certificate data does not match its SHA-256 hash.'
+      });
+    }
+
+    const profile = hasIntegrityHash
+      ? cert.certificateData
+      : (user ? await StudentProfile.findOne({ user: user._id }) : null);
+    const displayName = profile?.fullName || user?.username || 'N/A';
 
     return res.json({
       valid: true,
+      integrityVerified,
+      integrityStatus: hasIntegrityHash ? 'SHA-256 verified' : 'legacy-unhashed',
+      documentHash: cert.documentHash || null,
       message: 'Authentic Bonafide Certificate Verified!',
       certificateNumber: cert.certificateNumber,
-      fullName: profile ? profile.fullName : (user ? user.username : 'N/A'),
+      fullName: displayName,
       enrollmentNo: profile ? profile.enrollmentNo : 'N/A',
       department: profile ? profile.department : (user ? user.department : 'Engineering'),
       yearOfStudy: profile ? profile.yearOfStudy : 'Diploma Study',
       academicYear: profile ? profile.academicYear : '2025-2026',
-      purpose: certRequest ? certRequest.purpose : 'Official',
+      purpose: hasIntegrityHash ? profile.purpose : (certRequest ? certRequest.purpose : 'Official'),
       issueDate: cert.issueDate
     });
   } catch (err) {
