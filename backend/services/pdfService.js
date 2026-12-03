@@ -164,6 +164,18 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
 
       doc.text(sigBodyText, sigX + 8, footerY + 20, { width: sigWidth - 16 });
 
+      // Display the integrity digest so the issued record can be cross-checked.
+      if (issuedCert?.documentHash) {
+        doc.font('Helvetica')
+          .fontSize(6)
+          .fillColor('#64748b')
+          .text(`SHA-256: ${issuedCert.documentHash}`, 40, 770, {
+            width: pageWidth - 80,
+            align: 'center',
+            lineBreak: false
+          });
+      }
+
       // 7. Verification Footer Disclaimer (Fixed Y = 785)
       const disclaimerY = 785;
       doc.font('Helvetica-Oblique')
