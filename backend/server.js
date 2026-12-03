@@ -11,6 +11,7 @@ import certificateRoutes from './routes/certificateRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import documentRoutes from './routes/documentRoutes.js';
+import fraudDetectionRoutes from './routes/fraudDetectionRoutes.js';
 
 dotenv.config();
 
@@ -70,6 +71,7 @@ app.use('/api/v1/certificates', certificateRoutes);
 app.use('/api/v1/public', publicRoutes);
 app.use('/api/v1/student', studentRoutes);
 app.use('/api/v1/requests', documentRoutes);
+app.use('/api/v1/fraud', fraudDetectionRoutes);
 
 // Error Handler Middleware
 app.use(errorHandler);
