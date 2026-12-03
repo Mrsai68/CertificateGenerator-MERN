@@ -24,3 +24,40 @@ html.dark .cv-dashboard-content .bg-white,html.dark .cv-dashboard-content .bg-wh
 .cv-home{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
 @media(max-width:900px){.cv-sidebar{width:235px;flex-basis:235px}.cv-dashboard-content{padding:22px!important}.cv-topbar{padding:0 22px}}
 @media(max-width:700px){.cv-sidebar{position:fixed;left:0;top:0;width:275px;transform:translateX(-105%);transition:transform .25s;box-shadow:15px 0 45px #08102b30}.cv-sidebar.is-open{transform:translateX(0)}.cv-sidebar-scrim{display:block;position:fixed;inset:0;z-index:44;border:0;background:#080d20a8;backdrop-filter:blur(3px)}.cv-menu-button,.cv-mobile-close{display:grid}.cv-topbar{height:70px;padding:0 14px}.cv-topbar h1{font-size:15px}.cv-institution-tag{display:none}.cv-dashboard-content{padding:16px!important;min-height:calc(100vh - 70px)}}
+
+/* CertiVerse role-specific workspace refinement */
+.cv-dashboard-content{max-width:1600px;margin:0 auto;width:100%;color:var(--cv-ink)}
+.cv-dashboard-content h1{letter-spacing:-.045em}.cv-dashboard-content h2,.cv-dashboard-content h3{letter-spacing:-.025em}
+.cv-dashboard-content .glass-card{border-radius:22px!important;border-color:var(--cv-line)!important;box-shadow:0 12px 34px rgba(23,32,68,.055)!important}
+.cv-dashboard-content input,.cv-dashboard-content select,.cv-dashboard-content textarea{border-radius:12px!important;border-color:var(--cv-line)!important;background:var(--cv-surface)!important;color:var(--cv-ink)!important;min-height:42px}
+.cv-dashboard-content input:focus,.cv-dashboard-content select:focus,.cv-dashboard-content textarea:focus{outline:3px solid rgba(102,88,232,.13)!important;border-color:var(--cv-accent)!important}
+.cv-dashboard-content table{border-collapse:separate;border-spacing:0}.cv-dashboard-content thead th{font-size:10px!important;letter-spacing:.09em;text-transform:uppercase;color:var(--cv-muted)!important}
+.cv-dashboard-content tbody tr:hover{background:rgba(102,88,232,.035)}
+.cv-role-hod,.cv-role-admin{--cv-ink:#f3f5ff;--cv-muted:#a5b0d0;--cv-line:#293657;--cv-surface:#111b37;--cv-canvas:#090f21;color-scheme:dark}
+.cv-role-hod .cv-sidebar,.cv-role-admin .cv-sidebar{background:#0d1630;border-color:#263353}
+.cv-role-hod .cv-user-card,.cv-role-admin .cv-user-card{background:#131f3e}
+.cv-role-hod .cv-topbar,.cv-role-admin .cv-topbar{background:#0d1630;border-color:#263353}
+.cv-role-hod .cv-dashboard-content .glass-card,.cv-role-admin .cv-dashboard-content .glass-card{background:#111b37!important;border-color:#293657!important;color:#eef1ff}
+.cv-role-hod .cv-dashboard-content .bg-white,.cv-role-hod .cv-dashboard-content .bg-white\/95,.cv-role-admin .cv-dashboard-content .bg-white,.cv-role-admin .cv-dashboard-content .bg-white\/95{background:#111b37!important}
+.cv-role-hod .cv-dashboard-content .bg-slate-50,.cv-role-admin .cv-dashboard-content .bg-slate-50{background:#0d1630!important}
+.cv-role-hod .cv-dashboard-content .text-slate-900,.cv-role-admin .cv-dashboard-content .text-slate-900{color:#f2f4ff!important}
+.cv-role-hod .cv-dashboard-content .text-slate-700,.cv-role-hod .cv-dashboard-content .text-slate-600,.cv-role-admin .cv-dashboard-content .text-slate-700,.cv-role-admin .cv-dashboard-content .text-slate-600{color:#c2cbe3!important}
+.cv-role-hod .cv-dashboard-content .border-slate-200,.cv-role-admin .cv-dashboard-content .border-slate-200{border-color:#293657!important}
+.cv-role-hod .cv-dashboard-content input,.cv-role-hod .cv-dashboard-content select,.cv-role-hod .cv-dashboard-content textarea,.cv-role-admin .cv-dashboard-content input,.cv-role-admin .cv-dashboard-content select,.cv-role-admin .cv-dashboard-content textarea{background:#0b142b!important;color:#f3f5ff!important;border-color:#334263!important}
+.cv-role-hod .cv-dashboard-content .bg-slate-100,.cv-role-admin .cv-dashboard-content .bg-slate-100{background:#172442!important}
+.cv-role-student{--cv-ink:#1b2442;--cv-muted:#78839f;--cv-line:#e6eaf3;--cv-surface:#fff;--cv-canvas:#f5f7fc}
+.cv-role-student .cv-sidebar{background:#fff}.cv-role-student .cv-topbar{background:rgba(255,255,255,.92)}
+.cv-role-student .cv-dashboard-content .glass-card{background:#fff!important}
+.cv-home{background:#080d20;color:#f7f8ff}.cv-home-nav{background:rgba(10,16,39,.72);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 18px;backdrop-filter:blur(18px)}
+.cv-home-nav nav a{transition:color .2s}.cv-home-nav nav a:hover{color:#a99fff}
+.cv-hero-copy h1{letter-spacing:-.055em;line-height:1.03}.cv-hero-copy h1 span{background:linear-gradient(100deg,#b7adff,#7b70ff 60%,#8fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cv-feature-card{border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border-radius:22px;padding:25px;transition:transform .22s,border-color .22s}
+.cv-feature-card:hover{transform:translateY(-5px);border-color:rgba(151,137,255,.55)}
+.cv-verify-strip{border:1px solid rgba(255,255,255,.12);border-radius:26px;background:linear-gradient(120deg,rgba(102,88,232,.2),rgba(45,114,180,.12));padding:32px}
+.cv-verify-strip form{background:#fff;border-radius:14px;padding:7px;color:#18213d}.cv-verify-strip input{background:transparent;color:#18213d;min-width:0;flex:1;outline:none}
+.cv-home-footer{border-top:1px solid rgba(255,255,255,.1)}
+.cv-verify-page{min-height:85vh;display:grid;place-items:center;padding:48px 18px;background:radial-gradient(ellipse at 50% 0%,rgba(101,88,232,.12),transparent 55%),#f5f7fc}
+html.dark .cv-verify-page{background:radial-gradient(ellipse at 50% 0%,rgba(101,88,232,.2),transparent 55%),#090f22}
+.cv-verify-card{width:min(100%,760px);background:#fff;border:1px solid #e5e9f3;border-radius:26px;padding:clamp(22px,4vw,42px);box-shadow:0 22px 70px rgba(20,30,70,.1)}
+html.dark .cv-verify-card{background:#111a35;border-color:#293454;color:#f1f3ff}
+@media(max-width:700px){.cv-home-nav{margin:12px!important;padding:10px 12px!important}.cv-home-nav nav{display:none}.cv-verify-strip{padding:22px}.cv-verify-strip form{flex-wrap:wrap}}
