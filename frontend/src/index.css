@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 
 /* CertiVerse 2026 workspace system */
 :root{--cv-ink:#18213d;--cv-muted:#75809d;--cv-line:#e5e9f3;--cv-surface:#fff;--cv-canvas:#f4f6fb;--cv-accent:#6658e8;--cv-accent2:#8b7cff}
@@ -167,4 +169,23 @@ html.dark .cv-verify-card{background:#111a35;border-color:#293454;color:#f1f3ff}
  .cv-certificate-modal>div:first-child>div:last-child{flex-wrap:wrap;justify-content:flex-end}
  .cv-certificate-paper{font-size:12px!important;line-height:1.6!important}
  .cv-footer{margin-top:32px!important}
+}
+
+
+/* Mobile viewport and overflow safeguards */
+html,body,#root{width:100%;min-height:100%;margin:0}
+body{overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+.cv-app-shell,.cv-main-column,.cv-dashboard-content{min-width:0;max-width:100%}
+.cv-hod-page,.cv-admin-page,.cv-student-page{width:100%;min-width:0}
+.cv-hod-page .overflow-x-auto,.cv-admin-page .overflow-x-auto{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cv-hod-page table,.cv-admin-page table{width:100%;min-width:820px}
+.cv-auth-page{width:100%;max-width:100%;overflow:hidden}
+.cv-auth-page>div{width:100%;min-width:0}
+@media(max-width:700px){
+  .cv-dashboard-content{overflow-x:hidden}
+  .cv-hod-page,.cv-admin-page{padding-left:14px!important;padding-right:14px!important}
+  .cv-hod-page>div:nth-child(4),.cv-hod-page>div:nth-child(5){min-width:0;max-width:100%}
+  .cv-hod-page .overflow-x-auto{width:100%;overscroll-behavior-x:contain}
+  .cv-auth-page{padding-left:16px!important;padding-right:16px!important}
 }
