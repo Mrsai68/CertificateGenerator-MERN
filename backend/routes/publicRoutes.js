@@ -2,6 +2,7 @@ import express from 'express';
 import IssuedCertificate from '../models/IssuedCertificate.js';
 import StudentProfile from '../models/StudentProfile.js';
 import { verifyCertificateSnapshot } from '../services/certificateHashService.js';
+import { verifyCertificateSignature } from '../services/certificateSignatureService.js';
 
 const router = express.Router();
 
@@ -37,7 +38,26 @@ router.get('/verify/:token', async (req, res, next) => {
       return res.json({
         valid: false,
         integrityVerified: false,
+        signatureVerified: false,
         message: 'Certificate integrity check failed. The stored certificate data does not match its SHA-256 hash.'
+      });
+    }
+
+    const hasDigitalSignature = Boolean(cert.digitalSignature && cert.documentHash);
+    const signatureVerified = hasDigitalSignature
+      ? verifyCertificateSignature({
+          documentHash: cert.documentHash,
+          signature: cert.digitalSignature,
+          signingKeyFingerprint: cert.signingKeyFingerprint
+        })
+      : null;
+
+    if (hasDigitalSignature && !signatureVerified) {
+      return res.json({
+        valid: false,
+        integrityVerified,
+        signatureVerified: false,
+        message: 'Certificate digital signature verification failed.'
       });
     }
 
@@ -50,6 +70,10 @@ router.get('/verify/:token', async (req, res, next) => {
       valid: true,
       integrityVerified,
       integrityStatus: hasIntegrityHash ? 'SHA-256 verified' : 'legacy-unhashed',
+      signatureVerified,
+      signatureAlgorithm: cert.signatureAlgorithm || null,
+      signingKeyFingerprint: cert.signingKeyFingerprint || null,
+      digitalSignature: cert.digitalSignature || null,
       documentHash: cert.documentHash || null,
       message: 'Authentic Bonafide Certificate Verified!',
       certificateNumber: cert.certificateNumber,
