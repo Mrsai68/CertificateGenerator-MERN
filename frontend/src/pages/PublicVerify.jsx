@@ -137,6 +137,30 @@ export default function PublicVerify() {
 
             </div>
 
+            {/* SHA-256 integrity and RSA digital-signature results */}
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-950/50 space-y-3 text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-bold text-slate-600 dark:text-slate-400">SHA-256 Integrity</span>
+                <span className={data?.integrityVerified ? 'font-extrabold text-emerald-600 dark:text-emerald-400' : 'font-bold text-amber-600 dark:text-amber-400'}>
+                  {data?.integrityVerified ? 'VERIFIED' : 'LEGACY / NOT AVAILABLE'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-bold text-slate-600 dark:text-slate-400">RSA Digital Signature</span>
+                <span className={data?.signatureVerified ? 'font-extrabold text-emerald-600 dark:text-emerald-400' : 'font-bold text-amber-600 dark:text-amber-400'}>
+                  {data?.signatureVerified ? 'VERIFIED' : 'NOT AVAILABLE'}
+                </span>
+              </div>
+              <div className="text-slate-500 dark:text-slate-500">
+                Algorithm: <span className="font-mono font-bold">{data?.signatureAlgorithm || 'N/A'}</span>
+              </div>
+              {data?.signingKeyFingerprint && (
+                <div className="text-slate-500 dark:text-slate-500 break-all">
+                  Signing key fingerprint: <span className="font-mono">{data.signingKeyFingerprint}</span>
+                </div>
+              )}
+            </div>
+
             {/* Cryptographic Token Box with Copy */}
             <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-mono font-bold">
               <span className="truncate pr-2">Token: {token}</span>
