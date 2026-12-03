@@ -61,3 +61,19 @@ html.dark .cv-verify-page{background:radial-gradient(ellipse at 50% 0%,rgba(101,
 .cv-verify-card{width:min(100%,760px);background:#fff;border:1px solid #e5e9f3;border-radius:26px;padding:clamp(22px,4vw,42px);box-shadow:0 22px 70px rgba(20,30,70,.1)}
 html.dark .cv-verify-card{background:#111a35;border-color:#293454;color:#f1f3ff}
 @media(max-width:700px){.cv-home-nav{margin:12px!important;padding:10px 12px!important}.cv-home-nav nav{display:none}.cv-verify-strip{padding:22px}.cv-verify-strip form{flex-wrap:wrap}}
+
+.cv-student-page{padding-top:30px!important;max-width:1480px!important}
+.cv-student-page>div:first-of-type{border-radius:26px!important;padding:30px!important;background:linear-gradient(115deg,#fff 0%,#f4f5ff 72%,#eeedff 100%)!important;border:1px solid #e2e5f3!important;box-shadow:0 16px 45px rgba(37,48,100,.07)!important}
+.cv-student-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.cv-student-stats article{display:flex;align-items:center;gap:14px;padding:19px;border-radius:19px;background:#fff;border:1px solid #e7eaf3;box-shadow:0 8px 24px rgba(29,43,86,.045);min-width:0}
+.cv-stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;flex:none}
+.cv-stat-icon.total{background:#efedff;color:#6658e8}.cv-stat-icon.pending{background:#fff5df;color:#c08316}.cv-stat-icon.approved{background:#e4f8ef;color:#159b68}.cv-stat-icon.rejected{background:#ffedf0;color:#d64d67}
+.cv-student-stats small{display:block;color:#8790a9;font-size:9px;font-weight:900;letter-spacing:1.05px}
+.cv-student-stats strong{display:block;font-size:25px;line-height:1.25;letter-spacing:-1px;color:#202a4a}
+.cv-student-stats em{display:block;font-style:normal;color:#8a93aa;font-size:10px;margin-top:3px}
+.cv-student-page .lg\:col-span-2{min-width:0}
+.cv-student-page .lg\:col-span-2>div:first-child{background:#fff!important;border-color:#e7eaf3!important}
+.cv-student-page .lg\:col-span-2 .grid>div{transition:transform .2s,box-shadow .2s}
+.cv-student-page .lg\:col-span-2 .grid>div:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(37,48,100,.09)}
+@media(max-width:900px){.cv-student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cv-student-page{padding:17px!important}.cv-student-page>div:first-of-type{padding:20px!important}.cv-student-stats{gap:9px}.cv-student-stats article{padding:13px;gap:9px}.cv-stat-icon{width:34px;height:34px}.cv-student-stats strong{font-size:21px}.cv-student-stats em{font-size:9px}}
