@@ -115,7 +115,7 @@ export default function AppShell({ children }) {
                   CertiVerse
                 </h2>
                 <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider block">
-                  SECURE CERTIFICATE PORTAL
+                  SECURE • VERIFY • TRUST
                 </span>
               </div>
             </Link>
@@ -199,7 +199,7 @@ export default function AppShell({ children }) {
       </aside>
 
       {/* Main Content Viewport */}
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen cv-workspace">
         {/* Top Header Control Bar */}
         <header className="sticky top-0 z-30 glass-card bg-white/90 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 py-3.5 flex items-center justify-between backdrop-blur-md">
           <div className="flex items-center space-x-3">
@@ -214,7 +214,7 @@ export default function AppShell({ children }) {
                 {getRoleTitle()}
               </h1>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold hidden sm:block">
-                {INSTITUTION_CONFIG.collegeName} • Automated Certificate Ledger
+                {INSTITUTION_CONFIG.collegeName} • Digital Certificate Workspace
               </p>
             </div>
           </div>
@@ -228,7 +228,7 @@ export default function AppShell({ children }) {
         </header>
 
         {/* Dynamic Page Component Render */}
-        <main className="flex-1">
+        <main className="flex-1 cv-dashboard-content">
           {children}
         </main>
       </div>
