@@ -5,29 +5,40 @@ const readPem = (value) => {
   return value.replace(/\\n/g, '\n').trim();
 };
 
-export const getCertificateSigningKeys = () => {
-  const privatePem = readPem(process.env.CERTIFICATE_SIGNING_PRIVATE_KEY);
+export const getCertificatePublicKey = () => {
   const publicPem = readPem(process.env.CERTIFICATE_SIGNING_PUBLIC_KEY);
-
-  if (!privatePem || !publicPem) {
-    throw new Error('Certificate signing keys are not configured. Set CERTIFICATE_SIGNING_PRIVATE_KEY and CERTIFICATE_SIGNING_PUBLIC_KEY.');
+  if (!publicPem) {
+    throw new Error('Certificate public key is not configured.');
   }
 
-  const privateKey = crypto.createPrivateKey(privatePem);
   const publicKey = crypto.createPublicKey(publicPem);
-  const derivedPublicKey = crypto.createPublicKey(privateKey);
-
-  const fingerprint = (key) => crypto
+  const keyFingerprint = crypto
     .createHash('sha256')
-    .update(key.export({ type: 'spki', format: 'der' }))
+    .update(publicKey.export({ type: 'spki', format: 'der' }))
     .digest('hex');
 
-  const configuredFingerprint = fingerprint(publicKey);
-  if (fingerprint(derivedPublicKey) !== configuredFingerprint) {
+  return { publicKey, keyFingerprint };
+};
+
+export const getCertificateSigningKeys = () => {
+  const privatePem = readPem(process.env.CERTIFICATE_SIGNING_PRIVATE_KEY);
+  if (!privatePem) {
+    throw new Error('Certificate private key is not configured.');
+  }
+
+  const { publicKey, keyFingerprint } = getCertificatePublicKey();
+  const privateKey = crypto.createPrivateKey(privatePem);
+  const derivedPublicKey = crypto.createPublicKey(privateKey);
+  const derivedFingerprint = crypto
+    .createHash('sha256')
+    .update(derivedPublicKey.export({ type: 'spki', format: 'der' }))
+    .digest('hex');
+
+  if (derivedFingerprint !== keyFingerprint) {
     throw new Error('Certificate signing private/public keys do not match.');
   }
 
-  return { privateKey, publicKey, keyFingerprint: configuredFingerprint };
+  return { privateKey, publicKey, keyFingerprint };
 };
 
 // Sign the SHA-256 digest, not the PDF bytes. The digest represents the
@@ -60,7 +71,7 @@ export const verifyCertificateSignature = ({ documentHash, signature, signingKey
   }
 
   try {
-    const { publicKey, keyFingerprint } = getCertificateSigningKeys();
+    const { publicKey, keyFingerprint } = getCertificatePublicKey();
     if (signingKeyFingerprint && signingKeyFingerprint !== keyFingerprint) return false;
 
     return crypto.verify(
