@@ -16,6 +16,7 @@ const StudentDashboard = () => {
   const [studentProfile, setStudentProfile] = useState(null);
   const [purpose, setPurpose] = useState(INSTITUTION_CONFIG.certificatePurposes[0] || 'Scholarship Application (MahaDBT / National Scholarship)');
   const [customPurpose, setCustomPurpose] = useState('');
+  const [supportingDocument, setSupportingDocument] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [downloadingId, setDownloadingId] = useState(null);
@@ -50,14 +51,43 @@ const StudentDashboard = () => {
       return;
     }
 
+    if (supportingDocument) {
+      const allowedTypes = ['application/pdf', 'image/png', 'image/jpeg'];
+      if (!allowedTypes.includes(supportingDocument.type) || supportingDocument.size > 4 * 1024 * 1024) {
+        setError('Choose a PDF, PNG or JPG file up to 4 MB.');
+        return;
+      }
+    }
+
     setLoading(true);
 
     try {
       const res = await api.post('/api/v1/requests/apply', { purpose: finalPurpose });
-      setSuccess(`Application submitted successfully for ${finalPurpose}!`);
       setRequests([res.data, ...requests]);
-      if (isOtherSelected) {
-        setCustomPurpose('');
+      if (isOtherSelected) setCustomPurpose('');
+
+      if (supportingDocument) {
+        try {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Could not read the selected file.'));
+            reader.readAsDataURL(supportingDocument);
+          });
+          const base64Data = String(dataUrl).split(',')[1];
+          await api.post(`/api/v1/requests/${res.data.requestId}/documents`, {
+            fileName: supportingDocument.name,
+            mimeType: supportingDocument.type,
+            data: base64Data
+          });
+          setSuccess(`Application and supporting document submitted for ${finalPurpose}.`);
+          setSupportingDocument(null);
+        } catch (uploadError) {
+          setSuccess(`Application submitted for ${finalPurpose}, but the supporting document could not be uploaded.`);
+          setError(uploadError.response?.data?.message || uploadError.message || 'Document upload failed. You can retry while the request is pending.');
+        }
+      } else {
+        setSuccess(`Application submitted successfully for ${finalPurpose}!`);
       }
     } catch (err) {
       if (err.response?.status === 403 || err.response?.status === 401) {
@@ -309,6 +339,27 @@ const StudentDashboard = () => {
                 />
               </div>
             )}
+
+            <div className="space-y-2">
+              <label htmlFor="supporting-document" className="block text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-wider">
+                Supporting Document (Optional)
+              </label>
+              <input
+                id="supporting-document"
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                onChange={(e) => setSupportingDocument(e.target.files?.[0] || null)}
+                className="w-full text-xs text-slate-700 dark:text-slate-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-bold"
+              />
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                PDF, PNG or JPG · Maximum 4 MB. Files are checked by their actual content before storage.
+              </p>
+              {supportingDocument && (
+                <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                  Selected: {supportingDocument.name} ({(supportingDocument.size / 1024).toFixed(0)} KB)
+                </p>
+              )}
+            </div>
 
             <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/60 text-xs text-slate-600 dark:text-slate-400 space-y-2 font-medium">
               <div className="flex items-center text-blue-600 dark:text-blue-400 font-bold">
