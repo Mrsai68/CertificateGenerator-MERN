@@ -37,6 +37,13 @@ export default function AdminDashboard() {
   const [processing, setProcessing] = useState(false);
   const [actionError, setActionError] = useState('');
   const [previewReq, setPreviewReq] = useState(null);
+  const [selectedSecurityReq, setSelectedSecurityReq] = useState(null);
+  const [securityDocuments, setSecurityDocuments] = useState([]);
+  const [securityLoading, setSecurityLoading] = useState(false);
+  const [securityBusy, setSecurityBusy] = useState('');
+  const [securityError, setSecurityError] = useState('');
+  const [fraudResult, setFraudResult] = useState(null);
+  const [imageResults, setImageResults] = useState({});
 
   // Modal State for Adding User
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -219,6 +226,52 @@ export default function AdminDashboard() {
     }
   };
 
+  const loadSecurityDocuments = async (req) => {
+    setSelectedSecurityReq(req);
+    setSecurityDocuments([]);
+    setFraudResult(null);
+    setImageResults({});
+    setSecurityError('');
+    setSecurityLoading(true);
+    try {
+      const res = await api.get(`/api/v1/requests/${req.requestId}/documents`);
+      setSecurityDocuments(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setSecurityError(err.response?.data?.message || 'Could not load supporting documents.');
+    } finally {
+      setSecurityLoading(false);
+    }
+  };
+
+  const runFraudAnalysis = async (req) => {
+    if (!req.certificateId) return;
+    setSecurityBusy('fraud');
+    setSecurityError('');
+    setFraudResult(null);
+    try {
+      const res = await api.post(`/api/v1/fraud/analyze/${req.certificateId}`);
+      setFraudResult(res.data);
+    } catch (err) {
+      setSecurityError(err.response?.data?.message || 'Fraud-risk analysis is unavailable. Check whether the ML service and trained model are deployed.');
+    } finally {
+      setSecurityBusy('');
+    }
+  };
+
+  const runImageAnalysis = async (doc) => {
+    if (!selectedSecurityReq) return;
+    setSecurityBusy(doc._id);
+    setSecurityError('');
+    try {
+      const res = await api.post(`/api/v1/tamper/analyze/${selectedSecurityReq.requestId}/${doc._id}`);
+      setImageResults(current => ({ ...current, [doc._id]: res.data }));
+    } catch (err) {
+      setSecurityError(err.response?.data?.message || 'Image analysis is unavailable. Check the OpenCV service configuration.');
+    } finally {
+      setSecurityBusy('');
+    }
+  };
+
   const handleDownload = async (requestId, certNo) => {
     try {
       const response = await api.get(`/api/v1/certificates/download/${requestId}`, {
@@ -380,6 +433,17 @@ export default function AdminDashboard() {
             <BarChart3 className="w-4 h-4" />
             <span>KPI Reports & Analytics</span>
           </button>
+          <button
+            onClick={() => setActiveTab('SECURITY')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+              activeTab === 'SECURITY'
+                ? 'bg-purple-600 text-white shadow-md'
+                : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800'
+            }`}
+          >
+            <ShieldAlert className="w-4 h-4" />
+            <span>Security Analysis</span>
+          </button>
         </div>
 
         <div className="flex items-center space-x-2">
@@ -420,7 +484,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Control Bar */}
-      {activeTab !== 'KPIS' && (
+      {activeTab !== 'KPIS' && activeTab !== 'SECURITY' && (
         <div className="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-4 bg-white/95 dark:bg-slate-900/60 shadow-xs">
 
           <div className="relative w-full lg:w-72">
@@ -768,6 +832,104 @@ export default function AdminDashboard() {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB: SECURITY ANALYSIS */}
+      {activeTab === 'SECURITY' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-900 dark:text-amber-200">
+            <strong>Advisory review only:</strong> automated scores and image-forensics signals are not proof of fraud. Verify the institutional record, SHA-256 hash, RSA signature and original evidence before taking action.
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <section className="lg:col-span-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-extrabold text-slate-900 dark:text-slate-100">Issued certificates</h3>
+                <span className="text-xs text-slate-500">{requests.filter(r => r.status === 'APPROVED' && r.certificateId).length} records</span>
+              </div>
+              {requests.filter(r => r.status === 'APPROVED' && r.certificateId)
+                .filter(r => selectedDepartment === 'ALL' || r.department === selectedDepartment)
+                .filter(r => {
+                  const q = searchQuery.toLowerCase();
+                  return !q || [r.fullName, r.enrollmentNo, r.department, r.certificateNumber].some(v => String(v || '').toLowerCase().includes(q));
+                }).map(req => (
+                  <button key={req.requestId} onClick={() => loadSecurityDocuments(req)}
+                    className={`w-full text-left p-3 rounded-xl border transition-all ${
+                      selectedSecurityReq?.requestId === req.requestId
+                        ? 'border-purple-500 bg-purple-50 dark:bg-purple-950/30'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-purple-400'
+                    }`}>
+                    <div className="font-bold text-sm text-slate-900 dark:text-slate-100">{req.fullName || req.username}</div>
+                    <div className="text-xs text-slate-500 mt-1">{req.certificateNumber || 'Issued certificate'} · {req.department}</div>
+                  </button>
+                ))}
+              {requests.filter(r => r.status === 'APPROVED' && r.certificateId).length === 0 && (
+                <p className="text-xs text-slate-500">No issued certificates are available for analysis yet.</p>
+              )}
+            </section>
+
+            <section className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+              {!selectedSecurityReq ? (
+                <div className="py-12 text-center text-sm text-slate-500">Select an issued certificate to review its security signals and supporting files.</div>
+              ) : (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-extrabold text-lg text-slate-900 dark:text-slate-100">{selectedSecurityReq.fullName || selectedSecurityReq.username}</h3>
+                      <p className="text-xs text-slate-500">{selectedSecurityReq.certificateNumber} · {selectedSecurityReq.enrollmentNo}</p>
+                    </div>
+                    <button onClick={() => runFraudAnalysis(selectedSecurityReq)} disabled={securityBusy !== ''}
+                      className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-bold">
+                      {securityBusy === 'fraud' ? 'Analyzing…' : 'Run ML Risk Analysis'}
+                    </button>
+                  </div>
+
+                  {securityError && <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">{securityError}</div>}
+                  {fraudResult && (
+                    <div className="rounded-xl border border-purple-200 dark:border-purple-800 p-4 space-y-2">
+                      <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">ML fraud-risk result</h4>
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-3"><span className="text-slate-500">Risk score</span><div className="font-extrabold text-lg">{fraudResult.analysis?.risk_score ?? fraudResult.analysis?.score ?? 'N/A'}</div></div>
+                        <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-3"><span className="text-slate-500">Risk level</span><div className="font-extrabold text-lg">{fraudResult.analysis?.risk_level ?? fraudResult.analysis?.level ?? 'N/A'}</div></div>
+                      </div>
+                      <p className="text-xs text-amber-700 dark:text-amber-300">{fraudResult.notice}</p>
+                    </div>
+                  )}
+
+                  <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">Supporting documents</h4>
+                      <span className="text-xs text-slate-500">{securityDocuments.length} files</span>
+                    </div>
+                    {securityLoading ? <p className="text-xs text-slate-500">Loading documents…</p> : securityDocuments.length === 0 ? (
+                      <p className="text-xs text-slate-500">No supporting documents were uploaded for this request.</p>
+                    ) : securityDocuments.map(doc => (
+                      <div key={doc._id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-slate-800 dark:text-slate-200 truncate">{doc.originalName}</div>
+                          <div className="text-xs text-slate-500">{doc.contentType} · {(Number(doc.size || 0) / 1024).toFixed(1)} KB</div>
+                        </div>
+                        {['image/png', 'image/jpeg'].includes(doc.contentType) ? (
+                          <button onClick={() => runImageAnalysis(doc)} disabled={securityBusy !== ''}
+                            className="shrink-0 px-3 py-2 rounded-lg bg-slate-900 dark:bg-purple-600 text-white text-xs font-bold disabled:opacity-50">
+                            {securityBusy === doc._id ? 'Scanning…' : 'Analyze Image'}
+                          </button>
+                        ) : <span className="text-xs text-slate-500">PDF: image analysis not supported</span>}
+                        {imageResults[doc._id] && (
+                          <div className="w-full text-xs text-slate-700 dark:text-slate-300">
+                            <strong>Image indicator: {imageResults[doc._id].analysis?.risk_indicator ?? 'N/A'} / 100</strong>
+                            <span className="ml-2">{imageResults[doc._id].analysis?.indicator_level || ''}</span>
+                            <p className="mt-1 text-amber-700 dark:text-amber-300">{imageResults[doc._id].notice}</p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
         </div>
       )}
 

@@ -53,6 +53,7 @@ const mapToAdminRequestDTO = async (reqDoc) => {
     appliedDate: reqDoc.appliedDate,
     approvedDate: reqDoc.approvedDate,
     remarks: reqDoc.remarks,
+    certificateId: issuedCert?._id || null,
     certificateNumber: issuedCert?.certificateNumber || null,
     verificationToken: issuedCert?.verificationToken || null
   };
