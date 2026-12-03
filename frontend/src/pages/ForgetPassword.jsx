@@ -64,7 +64,7 @@ function ForgetPassword() {
   };
 
   return (
-    <div className="cv-auth-page cv-forget-page min-h-[85vh] flex items-center justify-center px-4 py-12 bg-transparent">
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 bg-transparent">
       <div className="w-full max-w-md">
 
         <div className="text-center mb-8">

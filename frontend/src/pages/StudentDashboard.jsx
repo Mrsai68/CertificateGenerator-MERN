@@ -205,7 +205,7 @@ const StudentDashboard = () => {
   const displayDept = studentProfile?.department || user?.department || 'General';
 
   return (
-    <div className="cv-student-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fadeIn">
 
       {/* Forbidden 403 Session Error Banner */}
       {forbiddenError && (
@@ -277,7 +277,6 @@ const StudentDashboard = () => {
         </div>
       </div>
 
-      <section className="cv-student-stats" aria-label="Certificate request summary"><article><span className="cv-stat-icon total"><FileText size={18}/></span><div><small>TOTAL APPLICATIONS</small><strong>{requests.length}</strong><em>All submitted requests</em></div></article><article><span className="cv-stat-icon pending"><Clock size={18}/></span><div><small>IN REVIEW</small><strong>{requests.filter(r => r.status === "PENDING").length}</strong><em>Awaiting department action</em></div></article><article><span className="cv-stat-icon approved"><CheckCircle2 size={18}/></span><div><small>APPROVED</small><strong>{requests.filter(r => r.status === "APPROVED").length}</strong><em>Ready for certificate access</em></div></article><article><span className="cv-stat-icon rejected"><XCircle size={18}/></span><div><small>NEEDS ATTENTION</small><strong>{requests.filter(r => r.status === "REJECTED").length}</strong><em>Review remarks and reapply</em></div></article></section>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
         {/* Application Submission Form */}

@@ -62,7 +62,7 @@ const Login = () => {
   }
 
   return (
-    <div className="cv-auth-page cv-login-page min-h-[85vh] flex items-center justify-center px-4 py-12 bg-transparent">
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 bg-transparent">
       <div className="w-full max-w-md space-y-6">
 
         {/* Quick Demo Login Bar */}

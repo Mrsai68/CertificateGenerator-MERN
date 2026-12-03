@@ -35,8 +35,8 @@ export default function PublicVerify() {
   };
 
   return (
-    <div className="cv-verify-page cv-public-verify-page">
-      <div className="cv-verify-card">
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 bg-transparent">
+      <div className="w-full max-w-2xl">
 
         {/* Header */}
         <div className="text-center mb-8">

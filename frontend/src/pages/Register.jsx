@@ -58,7 +58,7 @@ const Register = () => {
   };
 
   return (
-    <div className="cv-auth-page cv-register-page min-h-[85vh] flex items-center justify-center py-10 px-4">
+    <div className="min-h-[85vh] flex items-center justify-center py-10 px-4">
       <div className="max-w-xl w-full">
 
         <div className="glass-card p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl space-y-6 bg-white/95 dark:bg-slate-900/60 relative overflow-hidden">
