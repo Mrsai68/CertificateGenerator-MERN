@@ -6,6 +6,7 @@ import CertificateRequest from '../models/CertificateRequest.js';
 import IssuedCertificate from '../models/IssuedCertificate.js';
 import { protect, isAdminOrHod } from '../middleware/authMiddleware.js';
 import { generateCertificatePdf } from '../services/pdfService.js';
+import { buildCertificateSnapshot, hashCertificateSnapshot } from '../services/certificateHashService.js';
 import {
   sendCertificateApprovalEmail,
   sendCertificateRejectionEmail,
@@ -242,8 +243,6 @@ const handleApproveRequest = async (req, res, next) => {
       issueDate: new Date(),
       isValid: true
     });
-    await issuedCert.save();
-
     // Fetch Student Profile
     let profile = await StudentProfile.findOne({ user: request.user._id });
     if (!profile) {
@@ -255,6 +254,11 @@ const handleApproveRequest = async (req, res, next) => {
         academicYear: '2025-2026'
       };
     }
+
+    // Freeze the issued details and calculate a deterministic SHA-256 digest.
+    issuedCert.certificateData = buildCertificateSnapshot({ issuedCert, profile, request });
+    issuedCert.documentHash = hashCertificateSnapshot(issuedCert.certificateData);
+    await issuedCert.save();
 
     // Generate PDF & Send Email
     try {
