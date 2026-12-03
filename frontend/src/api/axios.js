@@ -2,22 +2,20 @@ import axios from 'axios';
 
 // Backend Server Target Options
 export const BACKEND_URL_OPTIONS = {
-  VERCEL_PRODUCTION: 'https://backend-seven-theta-45.vercel.app',
   LOCAL_DEV: 'http://localhost:8080'
 };
 
-// Dynamically use VITE_API_BASE_URL, Vercel Production Backend URL, or Localhost Fallback
+// Never silently send preview/production traffic to another project.
+// Configure VITE_API_BASE_URL in the Vercel environment for each deployment.
 const getBaseURL = () => {
   if (import.meta.env.VITE_API_BASE_URL) {
     return import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '');
   }
-  return BACKEND_URL_OPTIONS.VERCEL_PRODUCTION;
+  return import.meta.env.DEV ? BACKEND_URL_OPTIONS.LOCAL_DEV : '';
 };
 
-const baseURL = getBaseURL();
-
 const api = axios.create({
-  baseURL: baseURL,
+  baseURL: getBaseURL(),
 });
 
 api.interceptors.request.use(
