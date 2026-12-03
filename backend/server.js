@@ -18,45 +18,62 @@ dotenv.config();
 
 const app = express();
 
-// 1. Universal CORS Header Middleware (Essential for Vercel Serverless Preflight OPTIONS)
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization'
-  );
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
-  next();
-});
+// CORS: explicitly allow configured frontend origins. Requests without an Origin
+// (health checks, server-to-server calls, native clients) are not browser CORS requests.
+const configuredOrigins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set([
+  ...configuredOrigins,
+  ...(process.env.NODE_ENV !== 'production'
+    ? ['http://localhost:5173', 'http://127.0.0.1:5173']
+    : [])
+]);
 
-// 2. Standard CORS Middleware Fallback
 app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error('Origin is not allowed by CORS.'));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With']
 }));
 
 app.use(express.json({ limit: '6mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// 3. Database Connection Middleware (Ensures DB connection on every Vercel Serverless request)
-app.use(async (req, res, next) => {
+// Readiness check is intentionally before the DB gate so it can report outages.
+app.get('/api/health', async (req, res) => {
   try {
     await connectDB();
-    next();
+    return res.json({
+      status: 'UP',
+      database: 'connected',
+      message: 'MERN Certificate Generator API Server Ready'
+    });
   } catch (err) {
-    console.error('Database connection error in request:', err);
-    next();
+    return res.status(503).json({
+      status: 'DOWN',
+      database: 'unavailable',
+      message: 'Database connection is unavailable.'
+    });
   }
 });
 
-// Health Check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'UP', message: 'MERN Certificate Generator API Server Running' });
+// Fail closed: application routes must not run without a database connection.
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error('Database connection unavailable:', err.message);
+    return res.status(503).json({
+      success: false,
+      message: 'Database is temporarily unavailable. Please retry shortly.'
+    });
+  }
 });
 
 // Root Route Fallback

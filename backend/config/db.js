@@ -30,9 +30,11 @@ export const connectDB = async () => {
         console.log(`[MongoDB] In-Memory Database connected: ${memoryUri}`);
       } catch (memError) {
         console.error(`[MongoDB Error] Failed to start In-Memory MongoDB: ${memError.message}`);
+        throw memError;
       }
     } else {
-      console.error(`[MongoDB Error] Ensure MONGODB_URI environment variable is configured in your Vercel Project Settings.`);
+      console.error('[MongoDB Error] Ensure MONGODB_URI is configured in the deployment environment.');
+      throw error;
     }
   }
 };

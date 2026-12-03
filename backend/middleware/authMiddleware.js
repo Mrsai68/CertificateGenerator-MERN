@@ -10,7 +10,13 @@ export const protect = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || '6gpEI3BPwcEJUM0BqkeCYzkRNGBwxgLJoCueJE7VSz2');
+      if (!process.env.JWT_SECRET) {
+        return res.status(503).json({
+          message: 'Authentication is not configured. Set JWT_SECRET in the server environment.',
+          success: false
+        });
+      }
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       const user = await User.findById(decoded.id).select('-password');
       if (!user) {
