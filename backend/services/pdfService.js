@@ -150,7 +150,7 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       doc.font('Helvetica-Bold')
         .fontSize(9.5)
         .fillColor('#059669')
-        .text('Signature Valid', sigX + 8, footerY + 6);
+        .text(issuedCert?.digitalSignature ? 'RSA-SHA256 Signed' : 'Signature Unavailable', sigX + 8, footerY + 6);
 
       // IST Date Formatting
       const istDateStr = issueDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
@@ -160,7 +160,10 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
         .fillColor('#1e293b')
         .lineGap(2);
 
-      const sigBodyText = `Digitally Signed by: Principal / Head of Institution\nIssuer: Government Polytechnic Miraj CA\nDate: ${istDateStr}\nReason: Official Bonafide Document Approval\nLocation: Miraj, District Sangli, Maharashtra`;
+      const keyFingerprint = issuedCert?.signingKeyFingerprint
+        ? `${issuedCert.signingKeyFingerprint.slice(0, 24)}...`
+        : 'Not configured';
+      const sigBodyText = `Institutional cryptographic signature\nAlgorithm: ${issuedCert?.signatureAlgorithm || 'N/A'}\nKey ID: ${keyFingerprint}\nIssued: ${istDateStr}\nVerify authenticity online using QR`;
 
       doc.text(sigBodyText, sigX + 8, footerY + 20, { width: sigWidth - 16 });
 
@@ -181,7 +184,7 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
       doc.font('Helvetica-Oblique')
         .fontSize(7.5)
         .fillColor('#64748b')
-        .text(`Note: This is an officially system-generated document digitally signed under Indian e-Sign / PKI Governance framework. Authenticity can be verified online at ${verificationUrl}`, 40, disclaimerY, { width: pageWidth - 80, align: 'center' });
+        .text(`Note: This system-generated certificate carries an institutional RSA-SHA256 cryptographic signature (not a government e-Sign certificate). Verify authenticity online at ${verificationUrl}`, 40, disclaimerY, { width: pageWidth - 80, align: 'center' });
 
       doc.end();
     } catch (err) {
