@@ -146,8 +146,9 @@ export default function CertificatePreviewModal({ req, onClose, onDownload }) {
                 <span>{signatureVerified ? 'Signature Valid' : 'Signature Not Verified'}</span>
               </div>
               <div className="text-slate-800 space-y-0.5 leading-tight text-[9px]">
-                <p><strong>Digitally Signed by:</strong> Principal</p>
-                <p><strong>Issuer:</strong> Govt Polytechnic Miraj</p>
+                <p><strong>Digitally Signed by:</strong> {req.approvedByName || 'Authorized HOD'}</p>
+                <p><strong>Role:</strong> Head of Department</p>
+                <p><strong>Department:</strong> {req.approvedByDepartment || department}</p>
                 <p><strong>Date:</strong> {istTimestamp} IST</p>
                 <p><strong>Status:</strong> {signatureVerified ? 'RSA signature verified by backend' : 'Backend verification pending / unavailable'}</p>
               </div>

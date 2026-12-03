@@ -7,7 +7,7 @@ import IssuedCertificate from '../models/IssuedCertificate.js';
 import { protect, isAdminOrHod } from '../middleware/authMiddleware.js';
 import { generateCertificatePdf } from '../services/pdfService.js';
 import { buildCertificateSnapshot, hashCertificateSnapshot } from '../services/certificateHashService.js';
-import { getCertificateSigningKeys, signCertificateHash } from '../services/certificateSignatureService.js';
+import { getCertificateSigningKeys, signCertificateHash, verifyCertificateSignature } from '../services/certificateSignatureService.js';
 import {
   sendCertificateApprovalEmail,
   sendCertificateRejectionEmail,
@@ -55,7 +55,10 @@ const mapToAdminRequestDTO = async (reqDoc) => {
     remarks: reqDoc.remarks,
     certificateId: issuedCert?._id || null,
     certificateNumber: issuedCert?.certificateNumber || null,
-    verificationToken: issuedCert?.verificationToken || null
+    verificationToken: issuedCert?.verificationToken || null,
+    signatureVerified: Boolean(issuedCert?.digitalSignature && issuedCert?.documentHash && verifyCertificateSignature({ documentHash: issuedCert.documentHash, signature: issuedCert.digitalSignature, signingKeyFingerprint: issuedCert.signingKeyFingerprint })),
+    approvedByName: issuedCert?.certificateData?.approvedByName || null,
+    approvedByDepartment: issuedCert?.certificateData?.approvedByDepartment || null
   };
 };
 
@@ -269,7 +272,7 @@ const handleApproveRequest = async (req, res, next) => {
     }
 
     // Freeze the issued details and calculate a deterministic SHA-256 digest.
-    issuedCert.certificateData = buildCertificateSnapshot({ issuedCert, profile, request });
+    issuedCert.certificateData = buildCertificateSnapshot({ issuedCert, profile, request: { ...request.toObject(), user: request.user, approvedBy: req.user } });
     issuedCert.documentHash = hashCertificateSnapshot(issuedCert.certificateData);
 
     const signatureData = signCertificateHash(issuedCert.documentHash);

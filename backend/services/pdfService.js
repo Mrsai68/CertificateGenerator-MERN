@@ -138,46 +138,38 @@ export const generateCertificatePdf = async (issuedCert, studentProfile, certifi
         .fillColor('#475569')
         .text('[ OFFICIAL EMBLEM SEAL ]\n\nGovernment Polytechnic, Miraj', 175, footerY + 25, { width: 150, align: 'center' });
 
-      // Column 3: Indian Govt Standard Digital Signature Box
+      // Column 3: HOD institutional digital signature block.
       const sigX = pageWidth - 240;
       const sigWidth = 185;
       const sigHeight = 100;
-
-      // Only show a green valid state after the backend verifies the RSA signature.
-      const signatureVerified = Boolean(
-        issuedCert?.digitalSignature &&
-        issuedCert?.documentHash &&
-        verifyCertificateSignature({
-          documentHash: issuedCert.documentHash,
-          signature: issuedCert.digitalSignature,
-          signingKeyFingerprint: issuedCert.signingKeyFingerprint
-        })
-      );
+      const signatureVerified = Boolean(issuedCert?.digitalSignature && issuedCert?.documentHash && verifyCertificateSignature({ documentHash: issuedCert.documentHash, signature: issuedCert.digitalSignature, signingKeyFingerprint: issuedCert.signingKeyFingerprint }));
       const signatureColor = signatureVerified ? '#059669' : '#d97706';
       const signatureBackground = signatureVerified ? '#ecfdf5' : '#fffbeb';
-      doc.rect(sigX, footerY, sigWidth, sigHeight)
-        .fillAndStroke(signatureBackground, signatureColor);
-
-      // Header reflects the actual cryptographic verification result.
-      doc.font('Helvetica-Bold')
-        .fontSize(9.5)
-        .fillColor(signatureColor)
-        .text(signatureVerified ? '✓ Signature Valid' : '? Signature Not Verified', sigX + 8, footerY + 6);
-
-      // IST Date Formatting
+      doc.rect(sigX, footerY, sigWidth, sigHeight).fillAndStroke(signatureBackground, signatureColor);
+      if (signatureVerified) {
+        doc.save();
+        doc.lineWidth(5).lineCap('round').lineJoin('round').strokeColor('#15803d')
+          .moveTo(sigX + 145, footerY + 24).lineTo(sigX + 153, footerY + 33).lineTo(sigX + 171, footerY + 9).stroke();
+        doc.restore();
+      } else {
+        doc.font('Helvetica-Bold').fontSize(25).fillColor('#d97706').text('?', sigX + 148, footerY + 5, { width: 28, align: 'center' });
+      }
+      doc.font('Helvetica-Bold').fontSize(9.5).fillColor(signatureColor)
+        .text(signatureVerified ? 'Signature Valid' : 'Signature Not Verified', sigX + 8, footerY + 7, { width: 130 });
       const istDateStr = issueDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-
-      doc.font('Helvetica')
-        .fontSize(7.5)
-        .fillColor('#1e293b')
-        .lineGap(2);
-
-      const keyFingerprint = issuedCert?.signingKeyFingerprint
-        ? `${issuedCert.signingKeyFingerprint.slice(0, 24)}...`
-        : 'Not configured';
-      const sigBodyText = `${signatureVerified ? 'Digitally verified by institution' : 'RSA verification unavailable or failed'}\nAlgorithm: ${issuedCert?.signatureAlgorithm || 'N/A'}\nKey ID: ${keyFingerprint}\nIssued: ${istDateStr}\nVerify authenticity online using QR`;
-
-      doc.text(sigBodyText, sigX + 8, footerY + 20, { width: sigWidth - 16 });
+      const keyFingerprint = issuedCert?.signingKeyFingerprint ? `${issuedCert.signingKeyFingerprint.slice(0, 18)}...` : 'Not configured';
+      const signerName = snapshot?.approvedByName || 'Authorized HOD';
+      const signerDepartment = snapshot?.approvedByDepartment || dept;
+      const signerRole = snapshot?.approvedByRole === 'ROLE_HOD' ? 'Head of Department' : 'Authorized Officer';
+      const sigBodyText = `Digitally Signed By: ${signerName}
+(${signerRole})
+Department: ${signerDepartment}
+Date: ${istDateStr} IST
+RSA-SHA256 • Key: ${keyFingerprint}`;
+      doc.font('Helvetica').fontSize(6.7).fillColor('#1e293b').lineGap(1.5)
+        .text(sigBodyText, sigX + 8, footerY + 38, { width: sigWidth - 16 });
+      doc.font('Helvetica-Bold').fontSize(7).fillColor('#334155')
+        .text('Head of Department', sigX + 8, footerY + 84, { width: sigWidth - 16, align: 'center' });
 
       // Display the integrity digest so the issued record can be cross-checked.
       if (issuedCert?.documentHash) {

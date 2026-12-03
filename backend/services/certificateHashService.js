@@ -17,7 +17,8 @@ export const buildCertificateSnapshot = ({ issuedCert, profile, request }) => ({
   department: String(profile.department || request.user?.department || 'Engineering'),
   yearOfStudy: String(profile.yearOfStudy || 'Diploma Study'),
   academicYear: String(profile.academicYear || '2025-2026'),
-  purpose: String(request.purpose || 'Official')
+  purpose: String(request.purpose || 'Official'),
+  ...(request.approvedBy ? { approvedByName: String(request.approvedBy.username || 'Authorized HOD'), approvedByRole: String(request.approvedBy.role || 'ROLE_HOD'), approvedByDepartment: String(request.approvedBy.department || profile.department || 'Engineering') } : {})
 });
 
 const canonicalPayload = (data) => JSON.stringify({
@@ -30,7 +31,8 @@ const canonicalPayload = (data) => JSON.stringify({
   department: String(data.department),
   yearOfStudy: String(data.yearOfStudy),
   academicYear: String(data.academicYear),
-  purpose: String(data.purpose)
+  purpose: String(data.purpose),
+  ...(Object.prototype.hasOwnProperty.call(data, 'approvedByName') ? { approvedByName: String(data.approvedByName), approvedByRole: String(data.approvedByRole || 'ROLE_HOD'), approvedByDepartment: String(data.approvedByDepartment || data.department || 'Engineering') } : {})
 });
 
 export const hashCertificateSnapshot = (snapshot) =>
