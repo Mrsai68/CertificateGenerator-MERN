@@ -35,9 +35,9 @@ export default function AppShell({ children }) {
   };
 
   const getRoleTitle = () => {
-    if (user?.role === 'ROLE_ADMIN') return 'Super Admin Command Center';
-    if (user?.role === 'ROLE_HOD') return `${user?.department || 'Department'} HOD Portal`;
-    return 'Student Self-Service Portal';
+    if (user?.role === 'ROLE_ADMIN') return 'Administration';
+    if (user?.role === 'ROLE_HOD') return `HOD Workspace`;
+    return 'Student Workspace';
   };
 
   let displayName = user?.username || 'User';
@@ -112,10 +112,10 @@ export default function AppShell({ children }) {
               </div>
               <div>
                 <h2 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm tracking-tight leading-tight">
-                  {INSTITUTION_CONFIG.collegeShortName} BONAFIDE
+                  CertiVerse
                 </h2>
                 <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider block">
-                  Quantum Ledger v2.0
+                  SECURE CERTIFICATE PORTAL
                 </span>
               </div>
             </Link>
